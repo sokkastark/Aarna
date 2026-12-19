@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { CartProvider, useCart } from './context/CartContext';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
@@ -14,46 +14,29 @@ import { OrderFormModal } from './components/OrderFormModal';
 import { FloatingCartButton } from './components/FloatingCartButton';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { MobileBottomNav } from './components/MobileBottomNav';
+import { ExitConfirmModal } from './components/ExitConfirmModal';
 import { PWAInstallBanner } from './components/PWAInstallBanner';
 import { ToastNotification } from './components/ToastNotification';
 import { V2Page } from './components/v2/V2Page';
+import { useAppHistory } from './hooks/useAppHistory';
+import { getCurrentRouteFromLocation, AppRoute } from './utils/appHistory';
 
 function AppContent() {
-  const { openProductModal } = useCart();
-  
-  // Detect current route from pathname or hash
-  const getInitialRoute = (): 'v1' | 'v2' => {
-    if (typeof window !== 'undefined') {
-      const path = window.location.pathname.toLowerCase();
-      const hash = window.location.hash.toLowerCase();
-      if (path === '/v2' || path.startsWith('/v2/') || hash === '#v2') {
-        return 'v2';
-      }
-    }
-    return 'v1';
-  };
+  const { openProductModal, applyPopStateOverlay } = useCart();
 
-  const [route, setRoute] = useState<'v1' | 'v2'>(getInitialRoute);
+  const [route, setRoute] = useState<AppRoute>(getCurrentRouteFromLocation);
 
-  useEffect(() => {
-    const handlePopState = () => {
-      setRoute(getInitialRoute());
-    };
-    window.addEventListener('popstate', handlePopState);
-    window.addEventListener('hashchange', handlePopState);
-    return () => {
-      window.removeEventListener('popstate', handlePopState);
-      window.removeEventListener('hashchange', handlePopState);
-    };
-  }, []);
-
-  const handleSwitchRoute = (newRoute: 'v1' | 'v2') => {
-    setRoute(newRoute);
-    if (typeof window !== 'undefined') {
-      const newUrl = newRoute === 'v2' ? '/v2' : '/';
-      window.history.pushState({}, '', newUrl);
-    }
-  };
+  const {
+    showExitConfirm,
+    confirmExit,
+    cancelExit,
+    navigateToSection,
+    navigateToRoute,
+  } = useAppHistory({
+    route,
+    setRoute,
+    applyPopStateOverlay,
+  });
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#2C2420]">
@@ -64,7 +47,7 @@ function AppContent() {
       {route === 'v2' ? (
         <V2Page
           currentRoute={route}
-          onSwitchRoute={handleSwitchRoute}
+          onSwitchRoute={navigateToRoute}
           onOpenDetailModal={openProductModal}
         />
       ) : (
@@ -75,7 +58,7 @@ function AppContent() {
             <div className="flex items-center gap-1.5">
               <span className="hidden sm:inline text-[#E5D7CE]">Want to see the new layout?</span>
               <button
-                onClick={() => handleSwitchRoute('v2')}
+                onClick={() => navigateToRoute('v2')}
                 className="px-2.5 py-0.5 rounded-full bg-[#8B2635] text-[#FAF7F2] hover:bg-[#7B1E28] font-bold border border-[#D4AF37]/50 cursor-pointer shadow-xs"
               >
                 Switch to V2 Design →
@@ -103,7 +86,12 @@ function AppContent() {
       <OrderFormModal />
       <FloatingCartButton />
       <FloatingWhatsAppButton />
-      <MobileBottomNav currentRoute={route} />
+      <MobileBottomNav currentRoute={route} onNavigateSection={navigateToSection} />
+      <ExitConfirmModal
+        isOpen={showExitConfirm}
+        onStay={cancelExit}
+        onExit={confirmExit}
+      />
       <PWAInstallBanner />
     </div>
   );

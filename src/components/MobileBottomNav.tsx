@@ -6,11 +6,15 @@ import { WhatsAppIcon } from './WhatsAppIcon';
 
 interface MobileBottomNavProps {
   currentRoute: 'v1' | 'v2';
+  onNavigateSection: (section: string) => void;
 }
 
 type ActiveTab = 'home' | 'products' | 'secondary';
 
-export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentRoute }) => {
+export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({
+  currentRoute,
+  onNavigateSection,
+}) => {
   const { totalItemsCount, openCart, isCartBumping } = useCart();
   const [activeTab, setActiveTab] = useState<ActiveTab>('home');
 
@@ -39,16 +43,13 @@ export const MobileBottomNav: React.FC<MobileBottomNavProps> = ({ currentRoute }
   }, [secondaryTarget]);
 
   const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    onNavigateSection('home');
     setActiveTab('home');
   };
 
   const scrollToSection = (id: string, tab: ActiveTab) => {
-    const el = document.getElementById(id);
-    if (el) {
-      el.scrollIntoView({ behavior: 'smooth' });
-      setActiveTab(tab);
-    }
+    onNavigateSection(id);
+    setActiveTab(tab);
   };
 
   return (

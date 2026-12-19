@@ -1,5 +1,11 @@
-import React, { createContext, useContext, useState, useEffect, useMemo, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo, useCallback, ReactNode } from 'react';
 import { CartItem, Product, ProductVariant } from '../types';
+import { INITIAL_PRODUCTS } from '../data/products';
+import {
+  AppHistoryState,
+  isAppHistoryState,
+  getCurrentHistoryContext,
+} from '../utils/appHistory';
 
 export interface ToastNotificationInfo {
   id: number;
@@ -31,11 +37,15 @@ interface CartContextType {
   isOrderFormOpen: boolean;
   openOrderForm: () => void;
   closeOrderForm: () => void;
+  backToCart: () => void;
 
   // UI state for Product Details Modal
   selectedProduct: Product | null;
   openProductModal: (product: Product) => void;
   closeProductModal: () => void;
+
+  // History popstate sync
+  applyPopStateOverlay: (state: AppHistoryState | null) => void;
 }
 
 const CartContext = createContext<CartContextType | undefined>(undefined);
@@ -156,17 +166,140 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     return items.reduce((sum, item) => sum + item.quantity, 0);
   }, [items]);
 
-  const openCart = () => setIsCartOpen(true);
-  const closeCart = () => setIsCartOpen(false);
+  const openCart = useCallback(() => {
+    setSelectedProduct(null);
+    setIsOrderFormOpen(false);
+    setIsCartOpen(true);
 
-  const openOrderForm = () => {
+    if (typeof window !== 'undefined') {
+      const current = window.history.state;
+      if (!(isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'cart')) {
+        const { route, section } = getCurrentHistoryContext();
+        const nextState: AppHistoryState = {
+          aarna: 'modal',
+          route,
+          section,
+          modal: 'cart',
+        };
+        window.history.pushState(nextState, '', window.location.href);
+      }
+    }
+  }, []);
+
+  const closeCart = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const current = window.history.state;
+      if (isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'cart') {
+        window.history.back();
+        return;
+      }
+    }
     setIsCartOpen(false);
-    setIsOrderFormOpen(true);
-  };
-  const closeOrderForm = () => setIsOrderFormOpen(false);
+  }, []);
 
-  const openProductModal = (product: Product) => setSelectedProduct(product);
-  const closeProductModal = () => setSelectedProduct(null);
+  const openOrderForm = useCallback(() => {
+    const openedFromCart =
+      typeof window !== 'undefined' &&
+      isAppHistoryState(window.history.state) &&
+      window.history.state.aarna === 'modal' &&
+      window.history.state.modal === 'cart';
+
+    setIsCartOpen(false);
+    setSelectedProduct(null);
+    setIsOrderFormOpen(true);
+
+    if (typeof window !== 'undefined') {
+      const { route, section } = getCurrentHistoryContext();
+      const nextState: AppHistoryState = {
+        aarna: 'modal',
+        route,
+        section,
+        modal: 'order',
+        openedFromCart,
+      };
+      window.history.pushState(nextState, '', window.location.href);
+    }
+  }, []);
+
+  const backToCart = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const current = window.history.state;
+      if (isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'order' && current.openedFromCart) {
+        window.history.back();
+        return;
+      }
+    }
+    setIsOrderFormOpen(false);
+    setIsCartOpen(true);
+  }, []);
+
+  const closeOrderForm = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const current = window.history.state;
+      if (isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'order') {
+        window.history.go(current.openedFromCart ? -2 : -1);
+        return;
+      }
+    }
+    setIsOrderFormOpen(false);
+  }, []);
+
+  const openProductModal = useCallback((product: Product) => {
+    setIsCartOpen(false);
+    setIsOrderFormOpen(false);
+    setSelectedProduct(product);
+
+    if (typeof window !== 'undefined') {
+      const { route, section } = getCurrentHistoryContext();
+      const nextState: AppHistoryState = {
+        aarna: 'modal',
+        route,
+        section,
+        modal: 'product',
+        productId: product.id,
+      };
+      window.history.pushState(nextState, '', window.location.href);
+    }
+  }, []);
+
+  const closeProductModal = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const current = window.history.state;
+      if (isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'product') {
+        window.history.back();
+        return;
+      }
+    }
+    setSelectedProduct(null);
+  }, []);
+
+  const applyPopStateOverlay = useCallback((state: AppHistoryState | null) => {
+    if (state && state.aarna === 'modal') {
+      if (state.modal === 'cart') {
+        setSelectedProduct(null);
+        setIsOrderFormOpen(false);
+        setIsCartOpen(true);
+        return;
+      }
+      if (state.modal === 'order') {
+        setSelectedProduct(null);
+        setIsCartOpen(false);
+        setIsOrderFormOpen(true);
+        return;
+      }
+      if (state.modal === 'product' && state.productId) {
+        const found = INITIAL_PRODUCTS.find((p) => p.id === state.productId) || null;
+        setIsCartOpen(false);
+        setIsOrderFormOpen(false);
+        setSelectedProduct(found);
+        return;
+      }
+    }
+
+    setSelectedProduct(null);
+    setIsCartOpen(false);
+    setIsOrderFormOpen(false);
+  }, []);
 
   return (
     <CartContext.Provider
@@ -186,9 +319,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         isOrderFormOpen,
         openOrderForm,
         closeOrderForm,
+        backToCart,
         selectedProduct,
         openProductModal,
-        closeProductModal
+        closeProductModal,
+        applyPopStateOverlay
       }}
     >
       {children}

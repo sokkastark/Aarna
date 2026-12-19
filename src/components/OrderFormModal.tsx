@@ -6,7 +6,7 @@ import { BRAND_CONFIG } from '../config/brand';
 import { generateWhatsAppOrderMessage, getWhatsAppOrderUrl } from '../services/whatsappService';
 
 export const OrderFormModal: React.FC = () => {
-  const { items, isOrderFormOpen, closeOrderForm, openCart, totalItemsCount } = useCart();
+  const { items, isOrderFormOpen, closeOrderForm, backToCart, totalItemsCount } = useCart();
 
   const [customer, setCustomer] = useState<CustomerOrderDetails>({
     customerName: '',
@@ -75,10 +75,7 @@ export const OrderFormModal: React.FC = () => {
           <div className="flex items-center gap-3">
             <button
               type="button"
-              onClick={() => {
-                closeOrderForm();
-                openCart();
-              }}
+              onClick={backToCart}
               className="p-1.5 rounded-lg hover:bg-[#EAE1D7] text-[#4A3E39] transition-colors cursor-pointer"
               title="Back to cart"
             >
