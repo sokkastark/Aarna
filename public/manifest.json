@@ -1,20 +1,52 @@
 {
+  "id": "/",
   "short_name": "Aarna Food",
   "name": "Aarna Food Products — Mysuru",
   "description": "Authentic Mysuru Flavours, Made at Home. Traditional spice powders and bath mixes prepared in small batches.",
+  "lang": "en",
+  "dir": "ltr",
   "icons": [
     {
-      "src": "/icon-192.svg",
-      "type": "image/svg+xml",
-      "sizes": "192x192"
+      "src": "/android-chrome-192x192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "any"
     },
     {
-      "src": "/icon-512.svg",
-      "type": "image/svg+xml",
-      "sizes": "512x512"
+      "src": "/android-chrome-192x192.png",
+      "type": "image/png",
+      "sizes": "192x192",
+      "purpose": "maskable"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "any"
+    },
+    {
+      "src": "/android-chrome-512x512.png",
+      "type": "image/png",
+      "sizes": "512x512",
+      "purpose": "maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Shop Spice Blends",
+      "short_name": "Shop",
+      "url": "/#products",
+      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Our Story",
+      "short_name": "Story",
+      "url": "/#story",
+      "icons": [{ "src": "/android-chrome-192x192.png", "sizes": "192x192" }]
     }
   ],
   "start_url": "/",
+  "scope": "/",
   "background_color": "#FAF7F2",
   "theme_color": "#8B2635",
   "display": "standalone",

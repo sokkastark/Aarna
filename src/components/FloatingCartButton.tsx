@@ -8,7 +8,7 @@ export const FloatingCartButton: React.FC = () => {
   if (totalItemsCount === 0) return null;
 
   return (
-    <div className="fixed bottom-24 right-4 left-4 sm:left-auto sm:right-6 z-30 animate-slideUp">
+    <div className="hidden md:block fixed bottom-24 right-6 z-30 animate-slideUp">
       <button
         id="floating-cart-btn"
         type="button"

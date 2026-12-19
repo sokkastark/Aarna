@@ -33,7 +33,7 @@ export const CartDrawer: React.FC = () => {
     >
       <div
         id="cart-drawer-panel"
-        className="w-full max-w-md bg-[#FAF7F2] h-full shadow-2xl flex flex-col justify-between border-l border-[#E8DFD5] animate-slideLeft"
+        className="w-full max-w-md bg-[#FAF7F2] h-[100dvh] sm:h-full shadow-2xl flex flex-col justify-between border-l border-[#E8DFD5] animate-slideLeft"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Cart Header */}
@@ -186,7 +186,7 @@ export const CartDrawer: React.FC = () => {
 
         {/* Cart Footer */}
         {items.length > 0 && (
-          <div className="p-4 sm:p-5 border-t border-[#E8DFD5] bg-[#F7EFE8] space-y-3">
+          <div className="p-4 sm:p-5 pb-[calc(1rem+env(safe-area-inset-bottom))] sm:pb-5 border-t border-[#E8DFD5] bg-[#F7EFE8] space-y-3">
             <div className="flex items-center justify-between text-xs sm:text-sm">
               <span className="text-[#5A4D46]">Total Items:</span>
               <span className="font-bold text-[#2C2420]">

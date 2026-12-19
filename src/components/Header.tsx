@@ -35,13 +35,13 @@ export const Header: React.FC = () => {
       }`}
     >
       {/* Top Banner for Small-Batch & USA Announcement */}
-      <div className="bg-[#8B2635] text-[#FAF7F2] text-xs font-medium py-1.5 px-4 text-center flex flex-wrap items-center justify-center gap-2">
+      <div className="hidden sm:flex bg-[#8B2635] text-[#FAF7F2] text-xs font-medium py-1.5 px-4 text-center flex-wrap items-center justify-center gap-2">
         <Sparkles className="w-3.5 h-3.5 text-[#D4AF37] animate-pulse shrink-0" />
         <span>Authentic Mysuru spice blends crafted in small batches</span>
         <span className="hidden sm:inline text-[#D4AF37]">•</span>
         <a
           href="#usa-samples"
-          className="inline-flex items-center gap-1 bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 px-2 py-0.5 rounded-full text-[#F4E1A4] font-semibold text-[11px] border border-[#D4AF37]/40 transition-colors"
+          className="hidden sm:inline-flex items-center gap-1 bg-[#D4AF37]/20 hover:bg-[#D4AF37]/30 px-2 py-0.5 rounded-full text-[#F4E1A4] font-semibold text-[11px] border border-[#D4AF37]/40 transition-colors"
         >
           <span>🇺🇸 USA Samples Available — Order Now!</span>
         </a>

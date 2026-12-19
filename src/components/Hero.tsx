@@ -33,9 +33,19 @@ export const Hero: React.FC = () => {
         <div className="text-xl sm:text-2xl md:text-3xl font-serif-title font-medium text-[#234E35] mb-2">
           {BRAND_CONFIG.tagline}
         </div>
-        <p className="text-sm sm:text-base italic text-[#8C4320] mb-8 font-serif-title">
+        <p className="text-sm sm:text-base italic text-[#8C4320] mb-4 sm:mb-8 font-serif-title">
           {BRAND_CONFIG.subTagline}
         </p>
+
+        {/* Mobile-only USA Samples Banner Pill */}
+        <div className="sm:hidden mb-6">
+          <a
+            href="#usa-samples"
+            className="inline-flex items-center gap-1.5 bg-[#8B2635] hover:bg-[#721F2B] px-3.5 py-1.5 rounded-full text-[#F4E1A4] font-semibold text-xs border border-[#D4AF37]/50 shadow-xs transition-colors"
+          >
+            <span>🇺🇸 USA Samples Available — Order Now!</span>
+          </a>
+        </div>
 
         {/* Mysuru Heritage Folk Mural Art Showcase Card */}
         <div className="max-w-4xl mx-auto mb-8 rounded-2xl p-2 bg-[#FCFAF7] border border-[#E2D6C7] shadow-sm relative group">

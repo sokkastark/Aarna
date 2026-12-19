@@ -8,7 +8,7 @@ import { ToranaGarland } from './ToranaGarland';
 
 export const Footer: React.FC = () => {
   return (
-    <footer id="contact" className="relative bg-[#F4EDE4] border-t border-[#E5DACE] text-[#4A3E39] pt-0 pb-24 sm:pb-20 relative z-10 overflow-hidden">
+    <footer id="contact" className="relative bg-[#F4EDE4] border-t border-[#E5DACE] text-[#4A3E39] pt-0 pb-[calc(6.5rem+env(safe-area-inset-bottom))] md:pb-20 z-10 overflow-hidden">
       <div className="relative z-20 mb-4 opacity-85">
         <ToranaGarland />
       </div>
@@ -100,15 +100,18 @@ export const Footer: React.FC = () => {
         </div>
 
         {/* Bottom Bar */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#7D6E64]">
-          <div className="flex items-center gap-1.5">
-            <span>© {new Date().getFullYear()} {BRAND_CONFIG.name}. Handcrafted with</span>
-            <Heart className="w-3.5 h-3.5 text-[#8B2635] fill-[#8B2635]" />
-            <span>in Mysuru.</span>
+        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-3 text-xs text-[#7D6E64] text-center">
+          <div className="flex flex-col sm:flex-row items-center gap-1 sm:gap-1.5">
+            <span>© {new Date().getFullYear()} {BRAND_CONFIG.name}.</span>
+            <span className="inline-flex items-center gap-1 whitespace-nowrap">
+              <span>Handcrafted with</span>
+              <Heart className="w-3.5 h-3.5 text-[#8B2635] fill-[#8B2635] shrink-0" />
+              <span>in Mysuru.</span>
+            </span>
           </div>
 
           <div className="flex items-center gap-1.5 text-xs">
-            <Sparkles className="w-3 h-3 text-[#C29B38]" />
+            <Sparkles className="w-3 h-3 text-[#C29B38] shrink-0" />
             <span>Freshly Ground on Pre-Order</span>
           </div>
         </div>

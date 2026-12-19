@@ -13,6 +13,7 @@ import { CartDrawer } from './components/CartDrawer';
 import { OrderFormModal } from './components/OrderFormModal';
 import { FloatingCartButton } from './components/FloatingCartButton';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
+import { MobileBottomNav } from './components/MobileBottomNav';
 import { PWAInstallBanner } from './components/PWAInstallBanner';
 import { ToastNotification } from './components/ToastNotification';
 import { V2Page } from './components/v2/V2Page';
@@ -69,7 +70,7 @@ function AppContent() {
       ) : (
         <>
           {/* Header with Switcher Pill for V1 */}
-          <div className="bg-[#4A121A] text-[#FAF7F2] text-[11px] py-1 px-4 text-center flex items-center justify-between border-b border-[#D4AF37]/30">
+          <div className="hidden sm:flex bg-[#4A121A] text-[#FAF7F2] text-[11px] py-1 px-4 text-center items-center justify-between border-b border-[#D4AF37]/30">
             <span className="text-[#F4E1A4] font-medium">✨ Frozen Original Design (V1)</span>
             <div className="flex items-center gap-1.5">
               <span className="hidden sm:inline text-[#E5D7CE]">Want to see the new layout?</span>
@@ -102,6 +103,7 @@ function AppContent() {
       <OrderFormModal />
       <FloatingCartButton />
       <FloatingWhatsAppButton />
+      <MobileBottomNav currentRoute={route} />
       <PWAInstallBanner />
     </div>
   );

@@ -35,13 +35,18 @@ export const ProductDetailModal: React.FC = () => {
   return (
     <div
       id="product-detail-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-xs animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn"
       onClick={closeProductModal}
     >
       <div
-        className="bg-[#FAF7F2] w-full max-w-2xl max-h-[90vh] rounded-2xl shadow-2xl border border-[#E8DFD5] overflow-y-auto flex flex-col relative overflow-hidden"
+        className="bg-[#FAF7F2] w-full max-w-2xl max-h-[92dvh] sm:max-h-[90vh] rounded-t-3xl sm:rounded-2xl shadow-2xl border-t sm:border border-[#E8DFD5] overflow-y-auto flex flex-col relative pb-[env(safe-area-inset-bottom)] animate-sheet-up sm:animate-fadeIn"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Mobile sheet drag handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 shrink-0 sticky top-0 z-20 bg-[#FAF7F2]/95 backdrop-blur-xs">
+          <div className="w-10 h-1 rounded-full bg-[#D8CCC0]" />
+        </div>
+
         {/* Close Button */}
         <button
           onClick={closeProductModal}

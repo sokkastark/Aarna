@@ -58,13 +58,18 @@ export const OrderFormModal: React.FC = () => {
   return (
     <div
       id="order-form-modal"
-      className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/60 backdrop-blur-xs animate-fadeIn overflow-y-auto"
       onClick={closeOrderForm}
     >
       <div
-        className="bg-[#FAF7F2] w-full max-w-2xl max-h-[92vh] rounded-2xl shadow-2xl border border-[#E8DFD5] overflow-y-auto flex flex-col relative my-auto"
+        className="bg-[#FAF7F2] w-full max-w-2xl max-h-[94dvh] sm:max-h-[92vh] rounded-t-3xl sm:rounded-2xl shadow-2xl border-t sm:border border-[#E8DFD5] overflow-y-auto flex flex-col relative sm:my-auto pb-[env(safe-area-inset-bottom)] animate-sheet-up sm:animate-fadeIn"
         onClick={(e) => e.stopPropagation()}
       >
+        {/* Mobile sheet drag handle */}
+        <div className="sm:hidden flex justify-center pt-2.5 pb-1 bg-[#F7EFE8] shrink-0">
+          <div className="w-10 h-1 rounded-full bg-[#D8CCC0]" />
+        </div>
+
         {/* Header */}
         <div className="p-4 sm:p-6 border-b border-[#E8DFD5] bg-[#F7EFE8] flex items-center justify-between">
           <div className="flex items-center gap-3">
