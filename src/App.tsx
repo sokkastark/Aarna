@@ -12,6 +12,7 @@ import { ProductDetailModal } from './components/ProductDetailModal';
 import { CartDrawer } from './components/CartDrawer';
 import { OrderFormModal } from './components/OrderFormModal';
 import { FloatingCartButton } from './components/FloatingCartButton';
+import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { PWAInstallBanner } from './components/PWAInstallBanner';
 import { ToastNotification } from './components/ToastNotification';
 import { V2Page } from './components/v2/V2Page';
@@ -100,6 +101,7 @@ function AppContent() {
       <CartDrawer />
       <OrderFormModal />
       <FloatingCartButton />
+      <FloatingWhatsAppButton />
       <PWAInstallBanner />
     </div>
   );

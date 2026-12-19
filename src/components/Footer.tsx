@@ -8,7 +8,7 @@ import { ToranaGarland } from './ToranaGarland';
 
 export const Footer: React.FC = () => {
   return (
-    <footer id="contact" className="relative bg-[#F4EDE4] border-t border-[#E5DACE] text-[#4A3E39] pt-0 pb-12 relative z-10 overflow-hidden">
+    <footer id="contact" className="relative bg-[#F4EDE4] border-t border-[#E5DACE] text-[#4A3E39] pt-0 pb-24 sm:pb-20 relative z-10 overflow-hidden">
       <div className="relative z-20 mb-4 opacity-85">
         <ToranaGarland />
       </div>
