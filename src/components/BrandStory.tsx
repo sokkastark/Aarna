@@ -44,7 +44,7 @@ export const BrandStory: React.FC = () => {
 
             {/* Folk Art Inset */}
             <div className="flex flex-col sm:flex-row items-center gap-4 p-4 rounded-2xl bg-[#FAF8F5] border border-[#EAE2D8]">
-              <div className="w-24 h-24 sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 border border-[#D4AF37]/50 shadow-2xs">
+              <div className="w-full aspect-square sm:w-28 sm:h-28 rounded-xl overflow-hidden shrink-0 border border-[#D4AF37]/50 shadow-2xs">
                 <img
                   src={kitchenArtImg}
                   alt="Mysuru traditional kitchen folk art showing spice roasting in brass uruli"
