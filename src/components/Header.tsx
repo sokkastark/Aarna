@@ -6,9 +6,15 @@ import { BRAND_CONFIG } from '../config/brand';
 import { getWhatsAppInquiryUrl } from '../services/whatsappService';
 
 export const Header: React.FC = () => {
-  const { totalItemsCount, openCart, isCartBumping } = useCart();
+  const {
+    totalItemsCount,
+    openCart,
+    isCartBumping,
+    isMobileMenuOpen,
+    toggleMobileMenu,
+    closeMobileMenu,
+  } = useCart();
   const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -26,14 +32,27 @@ export const Header: React.FC = () => {
   ];
 
   return (
-    <header
-      id="main-header"
-      className={`sticky top-0 z-50 w-full transition-all duration-200 ${
-        isScrolled
-          ? 'bg-[#FAF7F2] shadow-xs border-b border-[#E8DFD5]'
-          : 'bg-[#FAF7F2] border-b border-[#EFE8DF]'
-      }`}
-    >
+    <>
+      {/* Backdrop blocks background clicks/scrolls & closes menu on tap outside */}
+      {isMobileMenuOpen && (
+        <div
+          id="mobile-menu-backdrop"
+          className="fixed inset-0 z-[55] bg-black/40 backdrop-blur-[1px] md:hidden touch-none animate-fadeIn"
+          onClick={closeMobileMenu}
+          aria-hidden="true"
+        />
+      )}
+
+      <header
+        id="main-header"
+        className={`sticky top-0 w-full transition-all duration-200 ${
+          isMobileMenuOpen ? 'z-[60]' : 'z-50'
+        } ${
+          isScrolled
+            ? 'bg-[#FAF7F2] shadow-xs border-b border-[#E8DFD5]'
+            : 'bg-[#FAF7F2] border-b border-[#EFE8DF]'
+        }`}
+      >
       {/* Top Banner for Small-Batch & USA Announcement */}
       <div className="hidden sm:flex bg-[#8B2635] text-[#FAF7F2] text-xs font-medium py-1.5 px-4 text-center flex-wrap items-center justify-center gap-2">
         <Sparkles className="w-3.5 h-3.5 text-[#D4AF37] animate-pulse shrink-0" />
@@ -104,23 +123,24 @@ export const Header: React.FC = () => {
 
           {/* Mobile menu toggle */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+            type="button"
+            onClick={toggleMobileMenu}
             className="md:hidden p-2 rounded-lg text-[#4A3E39] hover:text-[#8B2635] hover:bg-[#F2ECE4] transition-colors cursor-pointer"
             aria-label="Toggle Navigation Menu"
+            aria-expanded={isMobileMenuOpen}
           >
-            {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
+            {isMobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
         </div>
       </div>
 
       {/* Mobile Drawer Menu */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-[#FAF7F2] border-b border-[#E8DFD5] px-4 pt-2 pb-5 space-y-3 animate-fadeIn">
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-[#FAF7F2] border-b border-[#E8DFD5] px-4 pt-2 pb-5 space-y-3 shadow-xl animate-fadeIn">
           {navLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
               className="block py-2 text-base font-medium text-[#4A3E39] hover:text-[#8B2635] border-b border-[#F0EAE1]"
             >
               {link.label}
@@ -131,6 +151,7 @@ export const Header: React.FC = () => {
               href={getWhatsAppInquiryUrl()}
               target="_blank"
               rel="noopener noreferrer"
+              onClick={closeMobileMenu}
               className="w-full flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#234E35] text-[#FAF7F2] text-sm font-semibold shadow-xs"
             >
               <MessageCircle className="w-4 h-4" />
@@ -139,6 +160,7 @@ export const Header: React.FC = () => {
           </div>
         </div>
       )}
-    </header>
+      </header>
+    </>
   );
 };

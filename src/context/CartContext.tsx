@@ -44,6 +44,12 @@ interface CartContextType {
   openProductModal: (product: Product) => void;
   closeProductModal: () => void;
 
+  // UI state for Mobile Hamburger Menu
+  isMobileMenuOpen: boolean;
+  openMobileMenu: () => void;
+  closeMobileMenu: () => void;
+  toggleMobileMenu: () => void;
+
   // History popstate sync
   applyPopStateOverlay: (state: AppHistoryState | null) => void;
 }
@@ -68,6 +74,17 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const [isCartOpen, setIsCartOpen] = useState(false);
   const [isOrderFormOpen, setIsOrderFormOpen] = useState(false);
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
+  const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
+
+  // Lock background page scroll while the mobile hamburger menu is open
+  useEffect(() => {
+    if (!isMobileMenuOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = 'hidden';
+    return () => {
+      document.body.style.overflow = prevOverflow;
+    };
+  }, [isMobileMenuOpen]);
 
   // Cart Bump Animation & Toast Notification State
   const [isCartBumping, setIsCartBumping] = useState(false);
@@ -169,11 +186,17 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const openCart = useCallback(() => {
     setSelectedProduct(null);
     setIsOrderFormOpen(false);
+    setIsMobileMenuOpen(false);
     setIsCartOpen(true);
 
     if (typeof window !== 'undefined') {
       const current = window.history.state;
-      if (!(isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'cart')) {
+      const isMenuOnTop =
+        isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'menu';
+      const isCartOnTop =
+        isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'cart';
+
+      if (!isCartOnTop) {
         const { route, section } = getCurrentHistoryContext();
         const nextState: AppHistoryState = {
           aarna: 'modal',
@@ -181,7 +204,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
           section,
           modal: 'cart',
         };
-        window.history.pushState(nextState, '', window.location.href);
+        if (isMenuOnTop) {
+          window.history.replaceState(nextState, '', window.location.href);
+        } else {
+          window.history.pushState(nextState, '', window.location.href);
+        }
       }
     }
   }, []);
@@ -247,9 +274,13 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
   const openProductModal = useCallback((product: Product) => {
     setIsCartOpen(false);
     setIsOrderFormOpen(false);
+    setIsMobileMenuOpen(false);
     setSelectedProduct(product);
 
     if (typeof window !== 'undefined') {
+      const current = window.history.state;
+      const isMenuOnTop =
+        isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'menu';
       const { route, section } = getCurrentHistoryContext();
       const nextState: AppHistoryState = {
         aarna: 'modal',
@@ -258,7 +289,11 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         modal: 'product',
         productId: product.id,
       };
-      window.history.pushState(nextState, '', window.location.href);
+      if (isMenuOnTop) {
+        window.history.replaceState(nextState, '', window.location.href);
+      } else {
+        window.history.pushState(nextState, '', window.location.href);
+      }
     }
   }, []);
 
@@ -273,17 +308,66 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setSelectedProduct(null);
   }, []);
 
+  const openMobileMenu = useCallback(() => {
+    setSelectedProduct(null);
+    setIsCartOpen(false);
+    setIsOrderFormOpen(false);
+    setIsMobileMenuOpen(true);
+
+    if (typeof window !== 'undefined') {
+      const current = window.history.state;
+      if (!(isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'menu')) {
+        const { route, section } = getCurrentHistoryContext();
+        const nextState: AppHistoryState = {
+          aarna: 'modal',
+          route,
+          section,
+          modal: 'menu',
+        };
+        window.history.pushState(nextState, '', window.location.href);
+      }
+    }
+  }, []);
+
+  const closeMobileMenu = useCallback(() => {
+    if (typeof window !== 'undefined') {
+      const current = window.history.state;
+      if (isAppHistoryState(current) && current.aarna === 'modal' && current.modal === 'menu') {
+        window.history.back();
+        return;
+      }
+    }
+    setIsMobileMenuOpen(false);
+  }, []);
+
+  const toggleMobileMenu = useCallback(() => {
+    if (isMobileMenuOpen) {
+      closeMobileMenu();
+    } else {
+      openMobileMenu();
+    }
+  }, [isMobileMenuOpen, openMobileMenu, closeMobileMenu]);
+
   const applyPopStateOverlay = useCallback((state: AppHistoryState | null) => {
     if (state && state.aarna === 'modal') {
+      if (state.modal === 'menu') {
+        setSelectedProduct(null);
+        setIsOrderFormOpen(false);
+        setIsCartOpen(false);
+        setIsMobileMenuOpen(true);
+        return;
+      }
       if (state.modal === 'cart') {
         setSelectedProduct(null);
         setIsOrderFormOpen(false);
+        setIsMobileMenuOpen(false);
         setIsCartOpen(true);
         return;
       }
       if (state.modal === 'order') {
         setSelectedProduct(null);
         setIsCartOpen(false);
+        setIsMobileMenuOpen(false);
         setIsOrderFormOpen(true);
         return;
       }
@@ -291,6 +375,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         const found = INITIAL_PRODUCTS.find((p) => p.id === state.productId) || null;
         setIsCartOpen(false);
         setIsOrderFormOpen(false);
+        setIsMobileMenuOpen(false);
         setSelectedProduct(found);
         return;
       }
@@ -299,6 +384,7 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
     setSelectedProduct(null);
     setIsCartOpen(false);
     setIsOrderFormOpen(false);
+    setIsMobileMenuOpen(false);
   }, []);
 
   return (
@@ -323,6 +409,10 @@ export const CartProvider: React.FC<{ children: ReactNode }> = ({ children }) =>
         selectedProduct,
         openProductModal,
         closeProductModal,
+        isMobileMenuOpen,
+        openMobileMenu,
+        closeMobileMenu,
+        toggleMobileMenu,
         applyPopStateOverlay
       }}
     >

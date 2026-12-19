@@ -1,5 +1,5 @@
 export type AppRoute = 'v1' | 'v2';
-export type ModalKind = 'product' | 'cart' | 'order';
+export type ModalKind = 'product' | 'cart' | 'order' | 'menu';
 
 export interface AppHistoryState {
   aarna: 'exit-guard' | 'page' | 'modal';

@@ -10,9 +10,15 @@ interface V2HeaderProps {
 }
 
 export const V2Header: React.FC<V2HeaderProps> = ({ currentRoute, onSwitchRoute }) => {
-  const { totalItemsCount, openCart, isCartBumping } = useCart();
+  const {
+    totalItemsCount,
+    openCart,
+    isCartBumping,
+    isMobileMenuOpen,
+    toggleMobileMenu,
+    closeMobileMenu,
+  } = useCart();
   const [isScrolled, setIsScrolled] = useState(false);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const handleScroll = () => {
@@ -30,14 +36,27 @@ export const V2Header: React.FC<V2HeaderProps> = ({ currentRoute, onSwitchRoute 
   ];
 
   return (
-    <header
-      id="main-header"
-      className={`sticky top-0 z-50 w-full transition-all duration-200 ${
-        isScrolled
-          ? 'bg-[#FAF7F2] shadow-sm border-b border-[#E8DFD5]'
-          : 'bg-[#FAF7F2] border-b border-[#EFE8DF]'
-      }`}
-    >
+    <>
+      {/* Backdrop blocks background clicks/scrolls & closes menu on tap outside */}
+      {isMobileMenuOpen && (
+        <div
+          id="mobile-menu-backdrop"
+          className="fixed inset-0 z-[55] bg-black/40 backdrop-blur-[1px] md:hidden touch-none animate-fadeIn"
+          onClick={closeMobileMenu}
+          aria-hidden="true"
+        />
+      )}
+
+      <header
+        id="main-header"
+        className={`sticky top-0 w-full transition-all duration-200 ${
+          isMobileMenuOpen ? 'z-[60]' : 'z-50'
+        } ${
+          isScrolled
+            ? 'bg-[#FAF7F2] shadow-sm border-b border-[#E8DFD5]'
+            : 'bg-[#FAF7F2] border-b border-[#EFE8DF]'
+        }`}
+      >
       {/* Top Banner with Version Switcher Pill */}
       <div className="bg-[#4A121A] text-[#FAF7F2] text-xs font-medium py-1.5 px-4 text-center flex flex-wrap items-center justify-between gap-2 border-b border-[#D4AF37]/30">
         
@@ -126,23 +145,25 @@ export const V2Header: React.FC<V2HeaderProps> = ({ currentRoute, onSwitchRoute 
 
           {/* Mobile Menu Toggle Button */}
           <button
-            onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
-            className="md:hidden p-2 rounded-xl text-[#4A121A] hover:bg-[#F2ECE4] transition-colors"
+            type="button"
+            onClick={toggleMobileMenu}
+            aria-label="Toggle Navigation Menu"
+            aria-expanded={isMobileMenuOpen}
+            className="md:hidden p-2 rounded-xl text-[#4A121A] hover:bg-[#F2ECE4] transition-colors cursor-pointer"
           >
-            {mobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+            {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
           </button>
 
         </div>
       </div>
 
       {/* Mobile Menu Dropdown */}
-      {mobileMenuOpen && (
-        <div className="md:hidden bg-[#FAF7F2] border-b border-[#E8DFD5] px-4 pt-2 pb-4 space-y-3">
+      {isMobileMenuOpen && (
+        <div className="md:hidden bg-[#FAF7F2] border-b border-[#E8DFD5] px-4 pt-2 pb-4 space-y-3 shadow-xl animate-fadeIn">
           {navLinks.map((link) => (
             <a
               key={link.label}
               href={link.href}
-              onClick={() => setMobileMenuOpen(false)}
               className="block text-sm font-semibold text-[#4A3B32] hover:text-[#8B2635] py-2 border-b border-[#F4EBE3]"
             >
               {link.label}
@@ -152,6 +173,7 @@ export const V2Header: React.FC<V2HeaderProps> = ({ currentRoute, onSwitchRoute 
             href={getWhatsAppInquiryUrl()}
             target="_blank"
             rel="noopener noreferrer"
+            onClick={closeMobileMenu}
             className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#234E35] text-[#FAF7F2] font-bold text-xs"
           >
             <MessageCircle className="w-4 h-4 text-[#D4AF37]" />
@@ -159,6 +181,7 @@ export const V2Header: React.FC<V2HeaderProps> = ({ currentRoute, onSwitchRoute 
           </a>
         </div>
       )}
-    </header>
+      </header>
+    </>
   );
 };

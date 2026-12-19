@@ -20,7 +20,6 @@ export function useAppHistory({
   applyPopStateOverlay,
 }: UseAppHistoryOptions) {
   const [showExitConfirm, setShowExitConfirm] = useState(false);
-  const [exitBlocked, setExitBlocked] = useState(false);
   const routeRef = useRef<AppRoute>(route);
   const isExitingRef = useRef(false);
 
@@ -53,6 +52,10 @@ export function useAppHistory({
       const currentRoute = routeRef.current;
       const nextUrl = buildUrl(currentRoute, normalized);
       const currentState = window.history.state;
+      const isMenuOpen =
+        isAppHistoryState(currentState) &&
+        currentState.aarna === 'modal' &&
+        currentState.modal === 'menu';
 
       const isSamePage =
         isAppHistoryState(currentState) &&
@@ -60,18 +63,23 @@ export function useAppHistory({
         currentState.route === currentRoute &&
         currentState.section === normalized;
 
-      if (!isSamePage) {
-        const nextState: AppHistoryState = {
-          aarna: 'page',
-          route: currentRoute,
-          section: normalized,
-        };
+      const nextState: AppHistoryState = {
+        aarna: 'page',
+        route: currentRoute,
+        section: normalized,
+      };
+
+      if (isMenuOpen) {
+        // Replace menu history entry so Back goes to the prior page instead of reopening the menu
+        applyPopStateOverlay(null);
+        window.history.replaceState(nextState, '', nextUrl);
+      } else if (!isSamePage) {
         window.history.pushState(nextState, '', nextUrl);
       }
 
       scrollToSection(normalized);
     },
-    [scrollToSection]
+    [applyPopStateOverlay, scrollToSection]
   );
 
   const navigateToRoute = useCallback(
@@ -92,7 +100,6 @@ export function useAppHistory({
 
   const cancelExit = useCallback(() => {
     setShowExitConfirm(false);
-    setExitBlocked(false);
 
     // Re-push Home inside the user's tap gesture so Chrome won't treat it as skippable
     const currentState = window.history.state;
@@ -107,42 +114,40 @@ export function useAppHistory({
   }, []);
 
   const confirmExit = useCallback(() => {
+    setShowExitConfirm(false);
     isExitingRef.current = true;
+
     const currentState = window.history.state;
+    const isOnGuard =
+      isAppHistoryState(currentState) && currentState.aarna === 'exit-guard';
 
-    // We are already sitting on exit-guard (or root if no guard exists):
-    // go back 1 step instead of -2 so browsers actually navigate back cleanly.
-    const stepsBack =
-      isAppHistoryState(currentState) && currentState.aarna === 'exit-guard'
-        ? -1
-        : -2;
-
-    if (stepsBack === -1) {
-      window.history.back();
-    } else {
-      window.history.go(stepsBack);
+    // Try navigating back immediately when there's a previous page in browser history
+    if (window.history.length > 1) {
+      if (isOnGuard) {
+        window.history.back();
+      } else {
+        window.history.go(-2);
+      }
     }
 
-    // Fallback for installed PWAs / direct new tabs with no previous browser page
+    // Attempt window.close() for installed PWAs / standalone windows / script-opened tabs
+    try {
+      window.close();
+    } catch {
+      // Ignored if browser disallows closing a user-opened tab
+    }
+
+    // Retry window.close() briefly after history.back() settles, without showing any popup message
     window.setTimeout(() => {
       if (document.visibilityState === 'visible') {
         try {
           window.close();
         } catch {
-          // Browsers block window.close() on user-opened tabs
+          // Ignored
         }
       }
-
-      // If still visible after attempting back + close, inform the user clearly
-      window.setTimeout(() => {
-        isExitingRef.current = false;
-        if (document.visibilityState === 'visible') {
-          setExitBlocked(true);
-        } else {
-          setShowExitConfirm(false);
-        }
-      }, 200);
-    }, 150);
+      isExitingRef.current = false;
+    }, 120);
   }, []);
 
   useEffect(() => {
@@ -186,14 +191,12 @@ export function useAppHistory({
       // Pressing Back again naturally exits; tapping Stay re-pushes Home.
       if (isAppHistoryState(state) && state.aarna === 'exit-guard') {
         applyPopStateOverlay(null);
-        setExitBlocked(false);
         setShowExitConfirm(true);
         window.scrollTo({ top: 0, behavior: 'smooth' });
         return;
       }
 
       setShowExitConfirm(false);
-      setExitBlocked(false);
 
       const targetState = isAppHistoryState(state) ? state : null;
       const targetRoute = targetState?.route || routeRef.current;
@@ -256,7 +259,6 @@ export function useAppHistory({
 
   return {
     showExitConfirm,
-    exitBlocked,
     confirmExit,
     cancelExit,
     navigateToSection,

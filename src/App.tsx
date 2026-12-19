@@ -28,7 +28,6 @@ function AppContent() {
 
   const {
     showExitConfirm,
-    exitBlocked,
     confirmExit,
     cancelExit,
     navigateToSection,
@@ -90,7 +89,6 @@ function AppContent() {
       <MobileBottomNav currentRoute={route} onNavigateSection={navigateToSection} />
       <ExitConfirmModal
         isOpen={showExitConfirm}
-        exitBlocked={exitBlocked}
         onStay={cancelExit}
         onExit={confirmExit}
       />
