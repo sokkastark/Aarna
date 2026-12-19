@@ -4,12 +4,14 @@ import { BRAND_CONFIG } from '../config/brand';
 
 interface ExitConfirmModalProps {
   isOpen: boolean;
+  exitBlocked?: boolean;
   onStay: () => void;
   onExit: () => void;
 }
 
 export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
   isOpen,
+  exitBlocked = false,
   onStay,
   onExit,
 }) => {
@@ -37,29 +39,43 @@ export const ExitConfirmModal: React.FC<ExitConfirmModalProps> = ({
             id="exit-confirm-title"
             className="font-serif-title text-xl font-bold text-[#2C2420]"
           >
-            Do you want to exit?
+            {exitBlocked ? 'Close Tab to Exit' : 'Do you want to exit?'}
           </h3>
           <p className="text-xs text-[#6B5E55] leading-relaxed">
-            Leaving {BRAND_CONFIG.name} will take you back to your browser.
+            {exitBlocked
+              ? 'No previous page found in this tab. Please close this tab or press Back again to exit.'
+              : `Leaving ${BRAND_CONFIG.name} will take you back to your browser.`}
           </p>
         </div>
 
-        <div className="grid grid-cols-2 gap-2.5 pt-1">
-          <button
-            type="button"
-            onClick={onStay}
-            className="py-2.5 px-4 rounded-xl bg-[#8B2635] hover:bg-[#721F2B] text-[#FAF7F2] text-sm font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
-          >
-            Stay
-          </button>
-          <button
-            type="button"
-            onClick={onExit}
-            className="py-2.5 px-4 rounded-xl bg-[#F2ECE4] hover:bg-[#E8DFD5] text-[#4A3E39] border border-[#DDD3C7] text-sm font-bold active:scale-95 transition-all cursor-pointer"
-          >
-            Exit
-          </button>
-        </div>
+        {exitBlocked ? (
+          <div className="pt-1">
+            <button
+              type="button"
+              onClick={onStay}
+              className="w-full py-2.5 px-4 rounded-xl bg-[#8B2635] hover:bg-[#721F2B] text-[#FAF7F2] text-sm font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
+            >
+              Stay on Page
+            </button>
+          </div>
+        ) : (
+          <div className="grid grid-cols-2 gap-2.5 pt-1">
+            <button
+              type="button"
+              onClick={onStay}
+              className="py-2.5 px-4 rounded-xl bg-[#8B2635] hover:bg-[#721F2B] text-[#FAF7F2] text-sm font-bold shadow-xs active:scale-95 transition-all cursor-pointer"
+            >
+              Stay
+            </button>
+            <button
+              type="button"
+              onClick={onExit}
+              className="py-2.5 px-4 rounded-xl bg-[#F2ECE4] hover:bg-[#E8DFD5] text-[#4A3E39] border border-[#DDD3C7] text-sm font-bold active:scale-95 transition-all cursor-pointer"
+            >
+              Exit
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );
