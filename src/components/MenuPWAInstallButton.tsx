@@ -9,8 +9,11 @@ interface MenuPWAInstallButtonProps {
 export const MenuPWAInstallButton: React.FC<MenuPWAInstallButtonProps> = ({
   onActionDone,
 }) => {
-  const { isInstalled, isIOSSafari, installApp, openApp } = usePWA();
+  const { isStandalone, isInstalled, isIOSSafari, installApp, openApp } = usePWA();
   const [showGuide, setShowGuide] = useState(false);
+
+  // Already running inside the installed PWA — no install or open button needed
+  if (isStandalone) return null;
 
   const handleInstallClick = async () => {
     const result = await installApp();
