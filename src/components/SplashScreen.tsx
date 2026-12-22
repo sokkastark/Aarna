@@ -166,11 +166,11 @@ export const SplashScreen: React.FC = () => {
             />
           </div>
 
-          <div className="relative w-32 h-32 rounded-full bg-[#FAF7F2] p-1 shadow-[0_12px_36px_rgba(139,38,53,0.18)] border-2 border-[#D4AF37]/55 animate-splash-pop overflow-hidden">
+          <div className="relative w-32 h-32 animate-splash-pop drop-shadow-[0_14px_28px_rgba(74,18,26,0.28)]">
             <img
               src="/android-chrome-512x512.png"
               alt={BRAND_CONFIG.name}
-              className="w-full h-full object-cover rounded-full"
+              className="w-full h-full object-contain"
             />
           </div>
         </div>

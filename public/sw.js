@@ -1,5 +1,5 @@
 // Service Worker for Aarna Food Products PWA
-const CACHE_NAME = 'aarna-food-v4';
+const CACHE_NAME = 'aarna-food-v5';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
