@@ -1,5 +1,5 @@
 // Service Worker for Aarna Food Products PWA
-const CACHE_NAME = 'aarna-food-v3';
+const CACHE_NAME = 'aarna-food-v4';
 const ASSETS_TO_CACHE = [
   '/',
   '/index.html',
@@ -9,7 +9,9 @@ const ASSETS_TO_CACHE = [
   '/favicon-32x32.png',
   '/apple-touch-icon.png',
   '/android-chrome-192x192.png',
-  '/android-chrome-512x512.png'
+  '/android-chrome-512x512.png',
+  '/pwa-maskable-192x192.png',
+  '/pwa-maskable-512x512.png'
 ];
 
 self.addEventListener('install', (event) => {

@@ -15,6 +15,7 @@ import { FloatingCartButton } from './components/FloatingCartButton';
 import { FloatingWhatsAppButton } from './components/FloatingWhatsAppButton';
 import { MobileBottomNav } from './components/MobileBottomNav';
 import { ExitConfirmModal } from './components/ExitConfirmModal';
+import { SplashScreen } from './components/SplashScreen';
 import { PWAInstallBanner } from './components/PWAInstallBanner';
 import { ToastNotification } from './components/ToastNotification';
 import { V2Page } from './components/v2/V2Page';
@@ -40,6 +41,9 @@ function AppContent() {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#FAF7F2] text-[#2C2420]">
+      {/* Mobile / PWA Launch Splash Animation */}
+      <SplashScreen />
+
       {/* Toast Notification */}
       <ToastNotification />
 
