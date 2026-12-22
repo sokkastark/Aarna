@@ -4,6 +4,7 @@ import { BrandLogo } from './BrandLogo';
 import { useCart } from '../context/CartContext';
 import { BRAND_CONFIG } from '../config/brand';
 import { getWhatsAppInquiryUrl } from '../services/whatsappService';
+import { MenuPWAInstallButton } from './MenuPWAInstallButton';
 
 export const Header: React.FC = () => {
   const {
@@ -146,7 +147,8 @@ export const Header: React.FC = () => {
               {link.label}
             </a>
           ))}
-          <div className="pt-2">
+          <div className="pt-2 space-y-2.5">
+            <MenuPWAInstallButton onActionDone={closeMobileMenu} />
             <a
               href={getWhatsAppInquiryUrl()}
               target="_blank"

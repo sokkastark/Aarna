@@ -47,6 +47,12 @@
   ],
   "start_url": "/",
   "scope": "/",
+  "related_applications": [
+    {
+      "platform": "webapp",
+      "url": "/manifest.json"
+    }
+  ],
   "background_color": "#FAF7F2",
   "theme_color": "#8B2635",
   "display": "standalone",

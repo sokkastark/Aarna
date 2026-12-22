@@ -3,6 +3,7 @@ import { ShoppingBag, MessageCircle, Menu, X, Sparkles, Flame, Check } from 'luc
 import { BrandLogo } from '../BrandLogo';
 import { useCart } from '../../context/CartContext';
 import { getWhatsAppInquiryUrl } from '../../services/whatsappService';
+import { MenuPWAInstallButton } from '../MenuPWAInstallButton';
 
 interface V2HeaderProps {
   currentRoute: 'v1' | 'v2';
@@ -169,16 +170,19 @@ export const V2Header: React.FC<V2HeaderProps> = ({ currentRoute, onSwitchRoute 
               {link.label}
             </a>
           ))}
-          <a
-            href={getWhatsAppInquiryUrl()}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={closeMobileMenu}
-            className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#234E35] text-[#FAF7F2] font-bold text-xs"
-          >
-            <MessageCircle className="w-4 h-4 text-[#D4AF37]" />
-            <span>Order via WhatsApp</span>
-          </a>
+          <div className="pt-1 space-y-2.5">
+            <MenuPWAInstallButton onActionDone={closeMobileMenu} />
+            <a
+              href={getWhatsAppInquiryUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              onClick={closeMobileMenu}
+              className="w-full inline-flex items-center justify-center gap-2 py-2.5 px-4 rounded-xl bg-[#234E35] text-[#FAF7F2] font-bold text-xs"
+            >
+              <MessageCircle className="w-4 h-4 text-[#D4AF37]" />
+              <span>Order via WhatsApp</span>
+            </a>
+          </div>
         </div>
       )}
       </header>

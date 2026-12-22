@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { CartProvider, useCart } from './context/CartContext';
+import { PWAProvider } from './context/PWAContext';
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { ProductGrid } from './components/ProductGrid';
@@ -103,8 +104,10 @@ function AppContent() {
 
 export default function App() {
   return (
-    <CartProvider>
-      <AppContent />
-    </CartProvider>
+    <PWAProvider>
+      <CartProvider>
+        <AppContent />
+      </CartProvider>
+    </PWAProvider>
   );
 }

@@ -1,81 +1,39 @@
 import React, { useState, useEffect } from 'react';
 import { Download, X, Smartphone, Share } from 'lucide-react';
-
-interface BeforeInstallPromptEvent extends Event {
-  prompt: () => Promise<void>;
-  userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
-}
-
-function isStandaloneMode(): boolean {
-  if (typeof window === 'undefined') return false;
-  return (
-    window.matchMedia('(display-mode: standalone)').matches ||
-    (window.navigator as Navigator & { standalone?: boolean }).standalone === true
-  );
-}
-
-function isIOSSafari(): boolean {
-  if (typeof window === 'undefined') return false;
-  const ua = window.navigator.userAgent;
-  const isIOS = /iPad|iPhone|iPod/.test(ua);
-  const isSafari = /Safari/.test(ua) && !/CriOS|FxiOS|OPiOS|EdgiOS/.test(ua);
-  return isIOS && isSafari;
-}
+import { usePWA } from '../context/PWAContext';
 
 export const PWAInstallBanner: React.FC = () => {
-  const [deferredPrompt, setDeferredPrompt] = useState<BeforeInstallPromptEvent | null>(null);
-  const [isVisible, setIsVisible] = useState(false);
-  const [showIOSHint, setShowIOSHint] = useState(false);
+  const { canPromptInstall, isInstalled, isIOSSafari, installApp } = usePWA();
+  const [isDismissed, setIsDismissed] = useState<boolean>(() => {
+    if (typeof window === 'undefined') return false;
+    try {
+      return Boolean(window.localStorage.getItem('aarna_pwa_banner_dismissed'));
+    } catch {
+      return false;
+    }
+  });
+  const [iosTimerReady, setIosTimerReady] = useState(false);
 
   useEffect(() => {
-    // Do not show when already installed as standalone PWA or previously dismissed
-    if (isStandaloneMode()) return;
-    if (localStorage.getItem('aarna_pwa_banner_dismissed')) return;
+    if (isInstalled || isDismissed || !isIOSSafari) return;
+    const timer = window.setTimeout(() => setIosTimerReady(true), 2500);
+    return () => window.clearTimeout(timer);
+  }, [isInstalled, isDismissed, isIOSSafari]);
 
-    const handleBeforeInstallPrompt = (e: Event) => {
-      e.preventDefault();
-      setDeferredPrompt(e as BeforeInstallPromptEvent);
-      setShowIOSHint(false);
-      setIsVisible(true);
-    };
-
-    const handleAppInstalled = () => {
-      setIsVisible(false);
-      setDeferredPrompt(null);
-    };
-
-    window.addEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-    window.addEventListener('appinstalled', handleAppInstalled);
-
-    // Show gentle Add to Home Screen guide on iOS Safari (no native beforeinstallprompt)
-    let iosTimer: number | undefined;
-    if (isIOSSafari()) {
-      iosTimer = window.setTimeout(() => {
-        setShowIOSHint(true);
-        setIsVisible(true);
-      }, 2500);
-    }
-
-    return () => {
-      window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
-      window.removeEventListener('appinstalled', handleAppInstalled);
-      if (iosTimer) window.clearTimeout(iosTimer);
-    };
-  }, []);
+  const showIOSHint = isIOSSafari && !canPromptInstall && iosTimerReady;
+  const isVisible = !isInstalled && !isDismissed && (canPromptInstall || showIOSHint);
 
   const handleInstallClick = async () => {
-    if (!deferredPrompt) return;
-    await deferredPrompt.prompt();
-    const { outcome } = await deferredPrompt.userChoice;
-    if (outcome === 'accepted') {
-      setIsVisible(false);
-    }
-    setDeferredPrompt(null);
+    await installApp();
   };
 
   const handleDismiss = () => {
-    setIsVisible(false);
-    localStorage.setItem('aarna_pwa_banner_dismissed', 'true');
+    setIsDismissed(true);
+    try {
+      window.localStorage.setItem('aarna_pwa_banner_dismissed', 'true');
+    } catch {
+      // Ignore storage errors
+    }
   };
 
   if (!isVisible) return null;
